@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MYSORE SILK — Heritage Pure Zari &amp; Handwoven Sarees</title>
+  <meta name="description" content="MYSORE SILK brings the royal looms of Karnataka home: pure mulberry silk in heritage colours, bordered in real gold zari and finished by hand.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. CURTAIN PRELOADER (Wavy Banarasi Silk Zari Curtain Reveal)
+       ======================================================================= -->
+  <div class="curtain-preloader" id="curtain-preloader" aria-hidden="true">
+    <div class="curtain-fabric">
+      <div class="curtain-brand-mark">
+        <span class="curtain-logo">MYSORE SILK</span>
+        <span class="curtain-sub">ROYAL HERITAGE ATELIER</span>
+      </div>
+    </div>
+    <svg class="curtain-wave" viewBox="0 0 1440 130" preserveAspectRatio="none">
+      <path d="M0,0 L1440,0 L1440,55 C1240,125 1020,20 740,75 C460,130 220,30 0,85 Z" fill="#8D0E1B"></path>
+    </svg>
+  </div>
+
+  <!-- =======================================================================
+       2. FLOATING PILL NAVBAR
+       ======================================================================= -->
+  <header class="nav-wrapper">
+    <nav class="pill-nav" id="pill-nav" aria-label="Primary Navigation">
+      <a href="#home" class="nav-brand">
+        <span class="brand-title">MYSORE SILK</span>
+        <span class="brand-sub">HERITAGE ATELIER</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" class="nav-link active" data-section="home">Home</a></li>
+        <li><a href="#try-the-look" class="nav-link" data-section="try-the-look">Try the Look</a></li>
+        <li><a href="#pick-a-silk" class="nav-link" data-section="pick-a-silk">Pick a Silk</a></li>
+        <li><a href="#the-rack" class="nav-link" data-section="the-rack">The Rack</a></li>
+        <li><a href="#the-muse" class="nav-link" data-section="the-muse">The Muse</a></li>
+        <li><a href="#bridal" class="nav-link" data-section="bridal">Bridal</a></li>
+        <li><a href="#the-weave" class="nav-link" data-section="the-weave">The Weave</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="bag-trigger" id="bag-trigger" aria-label="Open shopping bag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="bag-count" id="bag-count">0</span>
+        </button>
+        <a href="#visit-store" class="nav-cta">Visit the Store <span>&#8599;</span></a>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">
+        <span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- =======================================================================
+       3. 3D SCROLL-DRIVEN HERO SECTION (120-Frame Canvas Scrubbing)
+       ======================================================================= -->
+  <section class="hero-scroll-track" id="home">
+    <div class="hero-sticky-stage" id="hero-sticky-stage">
+      <canvas id="hero-canvas" class="hero-canvas"></canvas>
+      <div class="hero-vignette"></div>
+
+      <div class="hero-content container">
+        <h1 class="hero-headline" id="hero-headline">Woven for Every Story.</h1>
+
+        <div class="hero-buttons">
+          <a href="#try-the-look" class="btn-primary">Try the Look <span>&#8599;</span></a>
+          <a href="#the-rack" class="btn-secondary">Browse the Rack <span>&#8599;</span></a>
+        </div>
+      </div>
+
+      <div class="hero-scroll-cue" id="hero-scroll-cue">
+        <span>SCROLL TO UNVEIL</span>
+        <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+      </div>
+
+      <div class="hero-progress-bar">
+        <div class="hero-progress-fill" id="hero-progress-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       4. TRY THE LOOK (6 Full-Body Looks + Interactive Hotspot Breakdown)
+       ======================================================================= -->
+  <section class="section-light try-look-section" id="try-the-look">
+    <div class="container">
+      <div class="section-header" id="try-look-header">
+        <h2 class="section-title">Try the <span class="text-crimson">Look.</span></h2>
+        <p class="section-subtitle">Six looks, styled head to toe. Tap a drape to explore its colour variations.</p>
+      </div>
+
+      <!-- Sliding Rail Gallery View -->
+      <div class="looks-rail-wrap" id="looks-rail-wrap">
+        <button class="looks-rail-arrow prev" id="looks-prev" aria-label="Previous look">&lsaquo;</button>
+        <div class="looks-gallery" id="looks-gallery">
+          <!-- Populated by js/app.js -->
+        </div>
+        <button class="looks-rail-arrow next" id="looks-next" aria-label="Next look">&rsaquo;</button>
+      </div>
+
+      <!-- Detail / Breakdown View -->
+      <div class="look-detail hidden" id="look-detail">
+        <button class="back-looks-btn" id="back-looks-btn">
+          <span>&lsaquo;</span> Back to all looks
+        </button>
+
+        <div class="look-detail-stage">
+          <div class="look-model-wrap" id="look-model-wrap">
+            <img src="" alt="" id="detail-model-img" class="detail-model-img">
+            <div class="detail-label-pill" id="detail-label-pill">Ivory Tissue Gold</div>
+            <div class="hotspots-layer" id="hotspots-layer">
+              <!-- Hotspot dots injected dynamically -->
+            </div>
+          </div>
+
+          <aside class="look-pieces-rail">
+            <div class="pieces-list" id="pieces-list">
+              <!-- Piece breakdown cards injected dynamically -->
+            </div>
+            <button class="btn-primary add-look-btn" id="add-look-btn">
+              Add this saree <span>&#8599;</span>
+            </button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       5. PICK A SILK (Vibrant 3D Tilt Interactive Cards)
+       ======================================================================= -->
+  <section class="section-light pick-silk-section" id="pick-a-silk">
+    <div class="container">
+      <div class="pick-header-row">
+        <div>
+          <h2 class="section-title">Pick a <span class="text-crimson">Silk</span></h2>
+          <div class="silk-filters" id="silk-filters">
+            <button class="filter-chip active" data-filter="all">All Silks</button>
+            <button class="filter-chip" data-filter="bridal">Bridal Zari</button>
+            <button class="filter-chip" data-filter="check">Check &amp; Madras</button>
+            <button class="filter-chip" data-filter="tissue">Tissue &amp; Gold</button>
+          </div>
+        </div>
+        <p class="pick-hint">
+          Tilt a card, tap to inspect, or hit + to drop a saree into your bag.
+        </p>
+      </div>
+    </div>
+
+    <div class="cards-carousel-wrap">
+      <button class="carousel-arrow prev" id="cards-prev" aria-label="Previous cards">&lsaquo;</button>
+      <div class="silk-cards-track" id="silk-cards-track">
+        <!-- Populated by js/app.js -->
+      </div>
+      <button class="carousel-arrow next" id="cards-next" aria-label="Next cards">&rsaquo;</button>
+    </div>
+
+    <div class="collection-kicker">THE COLLECTION</div>
+  </section>
+
+  <!-- =======================================================================
+       6. THE RACK ("Every silk, on the rail.")
+       ======================================================================= -->
+  <section class="section-light rack-section" id="the-rack">
+    <div class="container">
+      <h2 class="section-title centered">Every silk, <span class="text-crimson">on the rail.</span></h2>
+    </div>
+
+    <div class="rack-stage">
+      <div class="rack-rod"></div>
+      <button class="rack-arrow prev" id="rack-prev" aria-label="Previous saree on rail">&lsaquo;</button>
+      <div class="rack-track" id="rack-track">
+        <!-- Hangers injected by js/app.js -->
+      </div>
+      <button class="rack-arrow next" id="rack-next" aria-label="Next saree on rail">&rsaquo;</button>
+    </div>
+
+    <div class="rack-active-info" id="rack-active-info">
+      <h3 class="rack-item-name" id="rack-item-name">Peacock Madras</h3>
+      <div class="rack-item-price" id="rack-item-price">&#8377;27,500</div>
+      <button class="btn-primary rack-add-btn" id="rack-add-btn">Add to bag</button>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       7. THE MUSE (Editorial Lookbook)
+       ======================================================================= -->
+  <section class="section-ivory muse-section" id="the-muse">
+    <div class="container muse-grid">
+      <div class="muse-media">
+        <img src="./assets/hero-showroom-2.png" alt="The MYSORE SILK Muse" class="muse-photo">
+        <div class="muse-caption-card">
+          <span class="muse-tag">AUTUMN / WINTER ARCHIVE</span>
+          <p>&ldquo;A pure Mysore Silk drape is never worn once; it remembers every celebration it attends.&rdquo;</p>
+        </div>
+      </div>
+      <div class="muse-copy">
+        <span class="eyebrow">THE MUSE</span>
+        <h2 class="section-title">Silk that moves like <span class="text-crimson">gold light.</span></h2>
+        <p class="muse-text">
+          Woven on heritage looms in Karnataka, each MYSORE SILK saree pairs lustrous mulberry crepe silk with real gold-dipped zari. From morning muhurtham ceremonies to candlelit receptions, the drape holds its fluid pleats effortlessly.
+        </p>
+        <div class="muse-stats">
+          <div class="stat-box">
+            <strong>42+</strong>
+            <span>Days per handloom saree</span>
+          </div>
+          <div class="stat-box">
+            <strong>100%</strong>
+            <span>Pure Mulberry &amp; Zari</span>
+          </div>
+          <div class="stat-box">
+            <strong>180</strong>
+            <span>Master weavers in Mysore</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       8. BRIDAL TROUSSEAU
+       ======================================================================= -->
+  <section class="bridal-section" id="bridal">
+    <div class="container bridal-inner">
+      <div class="bridal-copy">
+        <span class="eyebrow-gold">&#10022; BRIDAL ATELIER</span>
+        <h2 class="bridal-title">Reds for the day that matters.</h2>
+        <p class="bridal-desc">
+          Custom-dyed Sindoor, Crimson, and Rani Katan silks with bespoke bridal blouse embroidery and monogrammed pallu initials.
+        </p>
+
+        <div class="bridal-customizer" id="bridal-customizer">
+          <div class="custom-row">
+            <span class="custom-label">Zari Finish</span>
+            <div class="custom-pills" id="zari-pills">
+              <button class="zari-pill active" data-zari="24K Antique Gold">24K Antique Gold</button>
+              <button class="zari-pill" data-zari="Champagne Gold">Champagne Gold</button>
+              <button class="zari-pill" data-zari="Pure Silver Zari">Pure Silver Zari</button>
+            </div>
+          </div>
+          <div class="custom-row two-col-custom">
+            <div>
+              <span class="custom-label">Pallu Monogram</span>
+              <input type="text" id="bridal-monogram" class="monogram-input" maxlength="4" placeholder="e.g. A&R" value="M&S">
+            </div>
+            <div class="monogram-preview">
+              <span class="monogram-tag" id="monogram-preview-tag">24K Antique Gold &middot; M&S</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bridal-actions">
+          <button type="button" class="btn-gold" id="add-bespoke-bridal">Reserve Bespoke Bridal Drape <span>&#8599;</span></button>
+        </div>
+      </div>
+      <div class="bridal-showcase">
+        <div class="bridal-card">
+          <img src="./assets/model-rani-pink.png" alt="Bridal Rani Pink Mysore Silk" class="bridal-img">
+          <div class="bridal-card-meta">
+            <span>Chamundi Bridal Rani</span>
+            <strong>&#8377;54,000</strong>
+          </div>
+        </div>
+        <div class="bridal-card">
+          <img src="./assets/model-saffron-orange.png" alt="Bridal Sindoor Saffron Mysore Silk" class="bridal-img">
+          <div class="bridal-card-meta">
+            <span>Sindoor Gold Zari</span>
+            <strong>&#8377;48,500</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       9. THE WEAVE
+       ======================================================================= -->
+  <section class="section-light weave-section" id="the-weave">
+    <div class="container">
+      <div class="section-header centered">
+        <span class="eyebrow">THE WEAVE</span>
+        <h2 class="section-title">Crafted on the <span class="text-crimson">loom,</span> never a mill.</h2>
+      </div>
+      <div class="weave-pillars">
+        <article class="weave-card">
+          <span class="weave-num">01</span>
+          <h3>Kadwa &amp; Jangla Brocade</h3>
+          <p>Every motif is interlocked individually by hand, leaving the reverse smooth with zero loose floating threads.</p>
+        </article>
+        <article class="weave-card">
+          <span class="weave-num">02</span>
+          <h3>Tested Pure Zari</h3>
+          <p>Authentic silver thread electroplated with 24k gold tone so your border deepens in lustre over decades.</p>
+        </article>
+        <article class="weave-card">
+          <span class="weave-num">03</span>
+          <h3>Silk Mark Certified</h3>
+          <p>Accompanied by a numbered weaver provenance card naming the karigar family and loom cluster in Mysore.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       10. VISIT THE STORE & FOOTER
+       ======================================================================= -->
+  <section class="store-section" id="visit-store">
+    <div class="container store-grid">
+      <div class="store-info">
+        <span class="eyebrow">VISIT THE STORE</span>
+        <h2 class="section-title">Experience MYSORE SILK <span class="text-crimson">in person.</span></h2>
+        <p class="store-desc">
+          Reserve a private styling hour with our master drapers in Mysuru, Bengaluru, or Mumbai.
+        </p>
+        <div class="store-locations">
+          <div class="loc-item">
+            <strong>Mysuru Heritage Flagship</strong>
+            <span>Devaraja Urs Heritage Avenue, Mysuru 570001</span>
+          </div>
+          <div class="loc-item">
+            <strong>Bengaluru Salon</strong>
+            <span>Lavelle Road, Bengaluru 560001</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="store-form" id="store-form">
+        <h3>Book a Private Viewing</h3>
+        <div class="form-row">
+          <input type="text" id="visit-name" placeholder="Your Full Name" required>
+        </div>
+        <div class="form-row two-col">
+          <input type="tel" id="visit-phone" placeholder="Phone / WhatsApp" required>
+          <select id="visit-city">
+            <option value="Mysuru Heritage Flagship">Mysuru Heritage Flagship</option>
+            <option value="Bengaluru Salon">Bengaluru Salon</option>
+            <option value="Mumbai Salon">Mumbai Salon</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input type="text" id="visit-occasion" placeholder="Occasion (Bridal, Festive, Heirloom Gifting)">
+        </div>
+        <button type="submit" class="btn-primary full-width">Request Appointment <span>&#8599;</span></button>
+        <p class="form-feedback" id="form-feedback"></p>
+      </form>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <span class="footer-logo">MYSORE SILK</span>
+          <span class="footer-sub">ROYAL HERITAGE</span>
+        </div>
+        <p class="footer-copy">&copy; 2026 MYSORE SILK. Handwoven in Karnataka.</p>
+      </div>
+    </footer>
+  </section>
+
+  <!-- =======================================================================
+       11. BOTTOM MARQUEE TICKER
+       ======================================================================= -->
+  <div class="marquee-bar" aria-hidden="true">
+    <div class="marquee-track">
+      <span>&#10022; <strong>TRY THE LOOK</strong> Six silk looks, styled head to toe &nbsp;&#10022;&nbsp; <strong>PURE ZARI</strong> Woven into every border &nbsp;&#10022;&nbsp; <strong>THE RACK</strong> Browse the full rail of silks &nbsp;&#10022;&nbsp; <strong>BRIDAL</strong> Reds for the day that matters &nbsp;</span>
+      <span>&#10022; <strong>TRY THE LOOK</strong> Six silk looks, styled head to toe &nbsp;&#10022;&nbsp; <strong>PURE ZARI</strong> Woven into every border &nbsp;&#10022;&nbsp; <strong>THE RACK</strong> Browse the full rail of silks &nbsp;&#10022;&nbsp; <strong>BRIDAL</strong> Reds for the day that matters &nbsp;</span>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       12. SHOPPING BAG & WISHLIST DRAWER
+       ======================================================================= -->
+  <div class="bag-backdrop" id="bag-backdrop"></div>
+  <aside class="bag-drawer" id="bag-drawer" aria-label="Shopping Bag">
+    <div class="bag-header">
+      <div class="bag-tabs">
+        <button class="drawer-tab active" id="tab-bag">Bag (<span id="drawer-bag-count">0</span>)</button>
+        <button class="drawer-tab" id="tab-wish">Saved (<span id="drawer-wish-count">0</span>)</button>
+      </div>
+      <button class="bag-close" id="bag-close" aria-label="Close bag">&times;</button>
+    </div>
+    <div class="bag-items" id="bag-items">
+      <div class="bag-empty">Your bag is empty. Tap + on any silk or add a complete look.</div>
+    </div>
+    <div class="bag-items hidden" id="wish-items">
+      <div class="bag-empty">No saved silks yet. Tap &hearts; on any saree card to save it here.</div>
+    </div>
+    <div class="bag-footer" id="bag-footer">
+      <div class="bag-total-row">
+        <span>Subtotal</span>
+        <strong id="bag-subtotal">&#8377;0</strong>
+      </div>
+      <button class="btn-primary full-width" id="checkout-btn">Proceed to Concierge Checkout <span>&#8599;</span></button>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       13. ATELIER SAREE QUICK-VIEW MODAL
+       ======================================================================= -->
+  <div class="quickview-backdrop hidden" id="quickview-backdrop">
+    <div class="quickview-modal" role="dialog" aria-modal="true" aria-labelledby="qv-title">
+      <button class="qv-close" id="qv-close" aria-label="Close quick view">&times;</button>
+      <div class="qv-media" id="qv-media">
+        <img src="" alt="" id="qv-img">
+      </div>
+      <div class="qv-body">
+        <span class="eyebrow">MYSORE SILK ATELIER</span>
+        <h3 id="qv-title">Palace Check</h3>
+        <div class="qv-price" id="qv-price">&#8377;19,900</div>
+        <p class="qv-desc" id="qv-desc">
+          Handwoven pure mulberry silk with interlocked gold zari border and matching unstitched blouse piece.
+        </p>
+        <ul class="qv-specs">
+          <li><strong>Fabric:</strong> 100% Pure Mulberry Katan Silk</li>
+          <li><strong>Zari:</strong> Tested Silver-Dipped 24K Gold Zari</li>
+          <li><strong>Length:</strong> 6.2m (includes 0.9m blouse piece)</li>
+          <li><strong>Certification:</strong> Silk Mark India &amp; Weaver Card</li>
+        </ul>
+        <div class="qv-actions">
+          <button class="btn-primary full-width" id="qv-add-btn">Add to Silk Bag <span>&#8599;</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
