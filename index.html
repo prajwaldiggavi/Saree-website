@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#5a0b21">
   <title>MYSORE SILK — Heritage Pure Zari &amp; Handwoven Sarees</title>
   <meta name="description" content="MYSORE SILK brings the royal looms of Karnataka home: pure mulberry silk in heritage colours, bordered in real gold zari and finished by hand.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,6 +46,7 @@
         <li><a href="#the-muse" class="nav-link" data-section="the-muse">The Muse</a></li>
         <li><a href="#bridal" class="nav-link" data-section="bridal">Bridal</a></li>
         <li><a href="#the-weave" class="nav-link" data-section="the-weave">The Weave</a></li>
+        <li class="nav-mobile-cta"><a href="#visit-store" class="nav-link nav-link-store">Visit the Store <span>&#8599;</span></a></li>
       </ul>
 
       <div class="nav-actions">
@@ -57,11 +59,10 @@
           <span class="bag-count" id="bag-count">0</span>
         </button>
         <a href="#visit-store" class="nav-cta">Visit the Store <span>&#8599;</span></a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
       </div>
-
-      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">
-        <span></span><span></span>
-      </button>
     </nav>
   </header>
 
@@ -120,14 +121,17 @@
 
         <div class="look-detail-stage">
           <div class="look-model-wrap" id="look-model-wrap">
-            <img src="" alt="" id="detail-model-img" class="detail-model-img">
             <div class="detail-label-pill" id="detail-label-pill">Ivory Tissue Gold</div>
-            <div class="hotspots-layer" id="hotspots-layer">
-              <!-- Hotspot dots injected dynamically -->
+            <div class="model-stage-inner" id="model-stage-inner">
+              <img src="" alt="" id="detail-model-img" class="detail-model-img">
+              <div class="hotspots-layer" id="hotspots-layer">
+                <!-- Hotspot dots injected dynamically -->
+              </div>
             </div>
           </div>
 
           <aside class="look-pieces-rail">
+            <div class="pieces-rail-heading">Colour Variations</div>
             <div class="pieces-list" id="pieces-list">
               <!-- Piece breakdown cards injected dynamically -->
             </div>
@@ -156,7 +160,8 @@
           </div>
         </div>
         <p class="pick-hint">
-          Tilt a card, tap to inspect, or hit + to drop a saree into your bag.
+          <span class="hint-desktop">Tilt a card, tap to inspect, or hit + to drop a saree into your bag.</span>
+          <span class="hint-mobile">Swipe cards, tap to inspect, or hit + to add to your bag.</span>
         </p>
       </div>
     </div>
@@ -269,20 +274,20 @@
         </div>
       </div>
       <div class="bridal-showcase">
-        <div class="bridal-card">
+        <button type="button" class="bridal-card" data-bridal-id="bridal-rani">
           <img src="./assets/model-rani-pink.png" alt="Bridal Rani Pink Mysore Silk" class="bridal-img">
           <div class="bridal-card-meta">
             <span>Chamundi Bridal Rani</span>
             <strong>&#8377;54,000</strong>
           </div>
-        </div>
-        <div class="bridal-card">
+        </button>
+        <button type="button" class="bridal-card" data-bridal-id="bridal-sindoor">
           <img src="./assets/model-saffron-orange.png" alt="Bridal Sindoor Saffron Mysore Silk" class="bridal-img">
           <div class="bridal-card-meta">
             <span>Sindoor Gold Zari</span>
             <strong>&#8377;48,500</strong>
           </div>
-        </div>
+        </button>
       </div>
     </div>
   </section>
@@ -353,7 +358,7 @@
           </select>
         </div>
         <div class="form-row">
-          <input type="text" id="visit-occasion" placeholder="Occasion (Bridal, Festive, Heirloom Gifting)">
+          <input type="text" id="visit-occasion" placeholder="Occasion (Bridal, Festive, Gifting)">
         </div>
         <button type="submit" class="btn-primary full-width">Request Appointment <span>&#8599;</span></button>
         <p class="form-feedback" id="form-feedback"></p>

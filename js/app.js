@@ -160,25 +160,57 @@
     { until: 1.01, headline: 'An heirloom from the first fold.' }
   ];
 
+  const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const isMobileDevice = window.innerWidth <= 768 || isCoarsePointer;
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const FRAME_STRIDE = saveData ? 3 : (isMobileDevice ? 2 : 1);
+  const USE_BITMAP_CACHE = !isMobileDevice && typeof createImageBitmap === 'function';
+
   function resizeHeroCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    heroCanvas.width = Math.floor(window.innerWidth * dpr);
-    heroCanvas.height = Math.floor(window.innerHeight * dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+    const width = heroStage ? heroStage.clientWidth : window.innerWidth;
+    const height = heroStage ? heroStage.clientHeight : window.innerHeight;
+    heroCanvas.width = Math.max(1, Math.floor(width * dpr));
+    heroCanvas.height = Math.max(1, Math.floor(height * dpr));
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     lastDrawnPos = -1;
   }
 
-  function getReadyFrame(index) {
+  function isFrameReady(index) {
+    if (heroBitmaps[index]) return true;
+    const img = heroImages[index];
+    return Boolean(img && img.complete && img.naturalWidth > 0);
+  }
+
+  function getFrameSource(index) {
     if (heroBitmaps[index]) return heroBitmaps[index];
     const img = heroImages[index];
     if (img && img.complete && img.naturalWidth > 0) return img;
-    // Nearest loaded fallback
-    for (let d = 1; d < 20; d++) {
-      if (index - d >= 0 && heroBitmaps[index - d]) return heroBitmaps[index - d];
-      if (index + d < FRAME_COUNT && heroBitmaps[index + d]) return heroBitmaps[index + d];
-    }
     return null;
+  }
+
+  function findSurroundingReadyFrames(pos) {
+    const floorIdx = Math.floor(pos);
+    const ceilIdx = Math.min(FRAME_COUNT - 1, Math.ceil(pos));
+    let idxA = -1;
+    let idxB = -1;
+
+    for (let i = floorIdx; i >= 0; i--) {
+      if (isFrameReady(i)) {
+        idxA = i;
+        break;
+      }
+    }
+    for (let i = ceilIdx; i < FRAME_COUNT; i++) {
+      if (isFrameReady(i)) {
+        idxB = i;
+        break;
+      }
+    }
+    if (idxA === -1 && idxB !== -1) idxA = idxB;
+    if (idxB === -1 && idxA !== -1) idxB = idxA;
+    return { idxA, idxB };
   }
 
   function drawCover(source, alpha) {
@@ -201,13 +233,13 @@
 
   function drawInterpolatedFrame(pos) {
     const clamped = Math.min(FRAME_COUNT - 1, Math.max(0, pos));
-    const idxA = Math.floor(clamped);
-    const idxB = Math.min(FRAME_COUNT - 1, idxA + 1);
-    const frac = clamped - idxA;
+    const { idxA, idxB } = findSurroundingReadyFrames(clamped);
+    if (idxA === -1) return;
 
-    const srcA = getReadyFrame(idxA);
-    const srcB = getReadyFrame(idxB);
-    if (!srcA && !srcB) return;
+    const srcA = getFrameSource(idxA);
+    const srcB = getFrameSource(idxB);
+    const span = idxB - idxA;
+    const frac = span > 0 ? Math.min(1, Math.max(0, (clamped - idxA) / span)) : 0;
 
     ctx.globalAlpha = 1;
     if (srcA) drawCover(srcA, 1);
@@ -218,13 +250,13 @@
     lastDrawnPos = clamped;
   }
 
-  // Load & pre-decode 240 frames in controlled batches (keyframes first, max 6 concurrent)
+  // Load frames in progressive keyframe order (mobile uses stride to keep memory & data light)
   function loadSingleFrame(i) {
     return new Promise((resolve) => {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        if (typeof createImageBitmap === 'function') {
+        if (USE_BITMAP_CACHE) {
           createImageBitmap(img).then((bmp) => {
             heroBitmaps[i] = bmp;
             if (i === 0) {
@@ -236,7 +268,7 @@
         } else {
           if (i === 0) {
             resizeHeroCanvas();
-            drawInterpolatedFrame(0);
+            drawInterpolatedFrame(currentFrame);
           }
           resolve();
         }
@@ -249,15 +281,20 @@
 
   (async () => {
     await loadSingleFrame(0);
-    // Order: coarse keyframes (every 8th) first, then fill all remaining frames
+    // Order: coarse keyframes (every 8th) first, then fill frames matching FRAME_STRIDE
     const order = [];
-    for (let step = 8; step >= 1; step = Math.floor(step / 2)) {
+    for (let step = 8; step >= FRAME_STRIDE; step = Math.floor(step / 2)) {
       for (let i = 1; i < FRAME_COUNT; i++) {
-        if (i % step === 0 && !order.includes(i)) order.push(i);
+        if ((i % step === 0 || i === FRAME_COUNT - 1) && i % FRAME_STRIDE === 0 && !order.includes(i)) {
+          order.push(i);
+        }
       }
-      if (step === 1) break;
+      if (step <= FRAME_STRIDE) break;
     }
-    const CONCURRENCY = 6;
+    if (!order.includes(FRAME_COUNT - 1)) {
+      order.push(FRAME_COUNT - 1);
+    }
+    const CONCURRENCY = isMobileDevice ? 4 : 6;
     let cursor = 0;
     async function worker() {
       while (cursor < order.length) {
@@ -270,7 +307,8 @@
 
   function updateScrollTarget() {
     const rect = heroTrack.getBoundingClientRect();
-    const scrollable = heroTrack.offsetHeight - window.innerHeight;
+    const stageH = heroStage ? heroStage.clientHeight : window.innerHeight;
+    const scrollable = heroTrack.offsetHeight - stageH;
     const raw = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
     targetFrame = raw * (FRAME_COUNT - 1);
 
@@ -294,16 +332,19 @@
     requestAnimationFrame(renderHeroLoop);
   }
 
-  // Subtle 3D Mouse Parallax Tilt (RAF-friendly, no CSS transition fighting)
-  heroStage.addEventListener('mousemove', (e) => {
-    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-    heroCanvas.style.transform = `scale(1.02) rotateY(${nx * 1.4}deg) rotateX(${-ny * 1.0}deg) translate3d(${-nx * 5}px, ${-ny * 4}px, 0)`;
-  });
+  // Subtle 3D Mouse Parallax Tilt (desktop hover pointer only)
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+  if (canHover) {
+    heroStage.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      heroCanvas.style.transform = `scale(1.02) rotateY(${nx * 1.4}deg) rotateX(${-ny * 1.0}deg) translate3d(${-nx * 5}px, ${-ny * 4}px, 0)`;
+    });
 
-  heroStage.addEventListener('mouseleave', () => {
-    heroCanvas.style.transform = 'translateZ(0)';
-  });
+    heroStage.addEventListener('mouseleave', () => {
+      heroCanvas.style.transform = 'translateZ(0)';
+    });
+  }
 
   window.addEventListener('scroll', updateScrollTarget, { passive: true });
   window.addEventListener('resize', () => {
@@ -316,26 +357,54 @@
   renderHeroLoop();
 
   /* ------------------------------------------------------------------------
-     3. FLOATING NAVBAR SCROLL SPY
+     3. FLOATING NAVBAR SCROLL SPY & MOBILE MENU
      ------------------------------------------------------------------------ */
   const navLinks = document.querySelectorAll('.nav-link');
   const sections = document.querySelectorAll('section[id]');
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const navLinksList = document.getElementById('nav-links');
+  const pillNav = document.getElementById('pill-nav');
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          navLinks.forEach((link) => {
-            link.classList.toggle('active', link.dataset.section === id);
-          });
-        }
-      });
-    },
-    { rootMargin: '-40% 0px -50% 0px', threshold: 0.05 }
-  );
+  function setMobileMenu(open) {
+    if (!mobileMenuBtn || !navLinksList) return;
+    navLinksList.classList.toggle('open', open);
+    mobileMenuBtn.classList.toggle('is-open', open);
+    mobileMenuBtn.setAttribute('aria-expanded', String(open));
+  }
 
-  sections.forEach((sec) => observer.observe(sec));
+  if (mobileMenuBtn && navLinksList) {
+    mobileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMobileMenu(!navLinksList.classList.contains('open'));
+    });
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', () => setMobileMenu(false));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (pillNav && !pillNav.contains(e.target)) {
+        setMobileMenu(false);
+      }
+    });
+  }
+
+  function updateActiveNavSection() {
+    const marker = window.innerHeight * 0.38;
+    let activeId = 'home';
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= marker && rect.bottom > marker) {
+        activeId = sec.id;
+      }
+    });
+    navLinks.forEach((link) => {
+      link.classList.toggle('active', link.dataset.section === activeId);
+    });
+  }
+
+  window.addEventListener('scroll', updateActiveNavSection, { passive: true });
+  updateActiveNavSection();
 
   /* ------------------------------------------------------------------------
      4. TRY THE LOOK (SLIDING RAIL + DETAIL HOTSPOTS)
@@ -378,7 +447,9 @@
   function updateLooksRailPositions() {
     const cards = looksGallery.querySelectorAll('.look-card-portrait');
     const center = state.activeLookIndex;
-    const spacing = window.innerWidth < 768 ? 145 : 205;
+    const w = window.innerWidth;
+    const spacing = w < 420 ? 108 : w < 768 ? 138 : 205;
+    const centerScale = w < 420 ? 1.08 : 1.16;
 
     cards.forEach((el, idx) => {
       const offset = idx - center;
@@ -387,7 +458,7 @@
 
       if (offset === 0) {
         el.classList.add('is-center');
-        el.style.transform = 'translateX(0px) scale(1.16)';
+        el.style.transform = `translateX(0px) scale(${centerScale})`;
         el.style.zIndex = 20;
       } else {
         el.classList.add(absOff === 1 ? 'is-side' : 'is-far');
@@ -400,25 +471,39 @@
 
   function attachSlideGesture(el, onPrev, onNext) {
     let startX = null;
+    let startY = null;
     let moved = false;
+    let verticalScroll = false;
 
     el.addEventListener('pointerdown', (e) => {
       startX = e.clientX;
+      startY = e.clientY;
       moved = false;
+      verticalScroll = false;
     });
 
     el.addEventListener('pointermove', (e) => {
-      if (startX === null) return;
+      if (startX === null || verticalScroll) return;
       const dx = e.clientX - startX;
-      if (Math.abs(dx) > 48) {
+      const dy = e.clientY - startY;
+      if (!moved && Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) {
+        verticalScroll = true;
+        return;
+      }
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
         moved = true;
         if (dx > 0) onPrev();
         else onNext();
         startX = e.clientX;
+        startY = e.clientY;
       }
     });
 
-    const reset = () => { startX = null; };
+    const reset = () => {
+      startX = null;
+      startY = null;
+      verticalScroll = false;
+    };
     el.addEventListener('pointerup', reset);
     el.addEventListener('pointercancel', reset);
 
@@ -474,13 +559,16 @@
   }
 
   const lookModelWrap = document.getElementById('look-model-wrap');
+  const modelStageInner = document.getElementById('model-stage-inner');
   let activeZoomSpot = null;
 
   function resetModelZoom() {
     activeZoomSpot = null;
     lookModelWrap.classList.remove('is-zoomed');
-    detailModelImg.style.transformOrigin = '50% 50%';
-    detailModelImg.style.transform = 'scale(1)';
+    if (modelStageInner) {
+      modelStageInner.style.transformOrigin = '50% 50%';
+      modelStageInner.style.transform = 'scale(1)';
+    }
     hotspotsLayer.querySelectorAll('.hotspot-dot').forEach((d) => d.classList.remove('active'));
     const existingPill = lookModelWrap.querySelector('.zoom-reset-pill');
     if (existingPill) existingPill.remove();
@@ -493,8 +581,10 @@
     }
     activeZoomSpot = idx;
     lookModelWrap.classList.add('is-zoomed');
-    detailModelImg.style.transformOrigin = `${pt.x}% ${pt.y}%`;
-    detailModelImg.style.transform = 'scale(2.2)';
+    if (modelStageInner) {
+      modelStageInner.style.transformOrigin = `${pt.x}% ${pt.y}%`;
+      modelStageInner.style.transform = 'scale(2.2)';
+    }
     hotspotsLayer.querySelectorAll('.hotspot-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
 
     let pill = lookModelWrap.querySelector('.zoom-reset-pill');
@@ -504,7 +594,7 @@
       pill.addEventListener('click', resetModelZoom);
       lookModelWrap.appendChild(pill);
     }
-    pill.textContent = `${pt.label} · Click to zoom out`;
+    pill.textContent = `${pt.label} · ${canHover ? 'Click' : 'Tap'} to zoom out`;
   }
 
   detailModelImg.addEventListener('click', () => {
@@ -519,6 +609,7 @@
     detailModelImg.src = active.modelImg;
     detailModelImg.alt = active.name;
     detailLabelPill.textContent = `${active.name} · ${formatINR(active.price)}`;
+    addLookBtn.innerHTML = `Add this saree &middot; ${formatINR(active.price)} <span>&#8599;</span>`;
 
     // Clickable zoom hotspots on Pallu, Weave & Butti, and Zari Border
     const spots = [
@@ -592,7 +683,14 @@
   const qvAddBtn = document.getElementById('qv-add-btn');
   let qvCurrentCard = null;
 
+  function syncBodyLock() {
+    const isBagOpen = bagDrawer.classList.contains('open');
+    const isQvOpen = !qvBackdrop.classList.contains('hidden');
+    document.body.classList.toggle('no-scroll', isBagOpen || isQvOpen);
+  }
+
   function openQuickView(card) {
+    setMobileMenu(false);
     qvCurrentCard = card;
     qvMedia.style.background = card.bg;
     qvImg.src = card.img;
@@ -600,10 +698,12 @@
     qvTitle.textContent = card.title.replace('\n', ' ');
     qvPrice.textContent = formatINR(card.price);
     qvBackdrop.classList.remove('hidden');
+    syncBodyLock();
   }
 
   function closeQuickView() {
     qvBackdrop.classList.add('hidden');
+    syncBodyLock();
   }
 
   qvClose.addEventListener('click', closeQuickView);
@@ -648,17 +748,19 @@
 
       el.addEventListener('click', () => openQuickView(card));
 
-      // 3D Tilt Physics
-      el.addEventListener('mousemove', (e) => {
-        const rect = el.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        el.style.transform = `perspective(900px) rotateY(${x * 16}deg) rotateX(${-y * 14}deg) translateY(-8px) scale(1.03)`;
-      });
+      // 3D Tilt Physics (desktop hover pointer only)
+      if (canHover) {
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          el.style.transform = `perspective(900px) rotateY(${x * 16}deg) rotateX(${-y * 14}deg) translateY(-8px) scale(1.03)`;
+        });
 
-      el.addEventListener('mouseleave', () => {
-        el.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1)';
-      });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1)';
+        });
+      }
 
       el.querySelector('.wish-btn').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -700,10 +802,12 @@
   });
 
   cardsPrev.addEventListener('click', () => {
-    cardsTrack.scrollBy({ left: -300, behavior: 'smooth' });
+    const step = window.innerWidth < 640 ? 232 : 300;
+    cardsTrack.scrollBy({ left: -step, behavior: 'smooth' });
   });
   cardsNext.addEventListener('click', () => {
-    cardsTrack.scrollBy({ left: 300, behavior: 'smooth' });
+    const step = window.innerWidth < 640 ? 232 : 300;
+    cardsTrack.scrollBy({ left: step, behavior: 'smooth' });
   });
 
   /* ------------------------------------------------------------------------
@@ -723,8 +827,18 @@
       hanger.className = 'rack-hanger';
       hanger.innerHTML = `<img src="${item.img}" alt="${item.name}">`;
       hanger.addEventListener('click', () => {
-        state.activeRackIndex = idx;
-        updateRackPositions();
+        if (state.activeRackIndex === idx) {
+          openQuickView({
+            id: item.id,
+            title: item.name,
+            price: item.price,
+            bg: '#5a0b21',
+            img: item.img
+          });
+        } else {
+          state.activeRackIndex = idx;
+          updateRackPositions();
+        }
       });
       rackTrack.appendChild(hanger);
     });
@@ -734,7 +848,8 @@
   function updateRackPositions() {
     const hangers = rackTrack.querySelectorAll('.rack-hanger');
     const center = state.activeRackIndex;
-    const spacing = window.innerWidth < 768 ? 135 : 175;
+    const w = window.innerWidth;
+    const spacing = w < 420 ? 102 : w < 768 ? 132 : 175;
 
     hangers.forEach((el, idx) => {
       const offset = idx - center;
@@ -886,12 +1001,15 @@
   }
 
   function openBag() {
+    setMobileMenu(false);
     bagDrawer.classList.add('open');
     bagBackdrop.classList.add('open');
+    syncBodyLock();
   }
   function closeBag() {
     bagDrawer.classList.remove('open');
     bagBackdrop.classList.remove('open');
+    syncBodyLock();
   }
 
   bagTrigger.addEventListener('click', openBag);
@@ -946,6 +1064,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      setMobileMenu(false);
       closeQuickView();
       closeBag();
       resetModelZoom();
@@ -970,6 +1089,52 @@
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  const BRIDAL_CATALOG = {
+    'bridal-rani': {
+      id: 'bridal-rani',
+      title: 'Chamundi Bridal Rani',
+      price: 54000,
+      bg: '#6e0e28',
+      img: './assets/model-rani-pink.png'
+    },
+    'bridal-sindoor': {
+      id: 'bridal-sindoor',
+      title: 'Sindoor Gold Zari',
+      price: 48500,
+      bg: '#8d2a11',
+      img: './assets/model-saffron-orange.png'
+    }
+  };
+
+  document.querySelectorAll('.bridal-card[data-bridal-id]').forEach((cardEl) => {
+    cardEl.addEventListener('click', () => {
+      const bridalItem = BRIDAL_CATALOG[cardEl.dataset.bridalId];
+      if (bridalItem) openQuickView(bridalItem);
+    });
+  });
+
+  // Subtle editorial scroll reveal
+  const revealTargets = document.querySelectorAll(
+    '.section-header, .pick-header-row, .muse-media, .muse-copy, .bridal-copy, .bridal-showcase, .weave-card, .store-info, .store-form'
+  );
+  if ('IntersectionObserver' in window) {
+    const revealObs = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    revealTargets.forEach((el) => {
+      el.classList.add('reveal-up');
+      revealObs.observe(el);
+    });
   }
 
   /* ------------------------------------------------------------------------
